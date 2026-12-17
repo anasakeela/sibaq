@@ -52,7 +52,7 @@ body.dark .pick.on{border-color:#fbbf24;background:linear-gradient(135deg,rgba(3
 <div class="toast" id="toast" hidden></div>
 <div class="hlp" id="help" hidden><div class="hbox">
   <h3>كيف ألعب؟</h3>
-  <p class="hi">١٥ سؤالاً، ولكل سؤال وقت محدد. الإجابة الصحيحة = نقطة، ومن يجمع نقاطاً أكثر يفوز، وعند التعادل يفوز الأسرع.</p>
+  <p class="hi">١٥ سؤالاً، ولكل سؤال دقيقة واحدة. الإجابة الصحيحة = نقطة، ومن يجمع نقاطاً أكثر يفوز، وعند التعادل يفوز الأسرع.</p>
   <div class="hc"><i>✂️</i><div><b>حذف إجابة</b><span>يحذف خياراً خاطئاً، فيبقى خياران فقط وتزيد فرصتك. مرة واحدة في السباق.</span></div></div>
   <div class="hc"><i>🔥</i><div><b>على المحك</b><span>تراهن على السؤال: إن أصبت تأخذ نقطتين بدل نقطة، وإن أخطأت تُخصم منك نقطتان. فعّلها قبل أن تجيب على سؤال أنت واثق منه. مرة واحدة.</span></div></div>
   <div class="hc"><i>🔄</i><div><b>سؤال بديل</b><span>إن لم تعرف السؤال، بدّله بسؤال آخر من نفس التصنيف والمستوى. مرة واحدة.</span></div></div>
@@ -91,7 +91,7 @@ body.dark .namebox{background:rgba(23,37,84,.4);border-color:rgba(59,130,246,.3)
     <h1>سباق العقول</h1>
     <p class="sub">مَن يعرف أكثر؟ تحدَّ صديقك الآن</p>
     <p class="desc">اختر المسابقة والمستوى، وأجيبا عن ١٥ سؤالاً. الأكثر نقاطاً يفوز، وعند التعادل يفوز الأسرع.</p>
-    <div class="feat"><span>⏱ مؤقّت لكل سؤال</span><span>✂️ حذف إجابة</span><span>🔥 على المحك</span><span>🔄 سؤال بديل</span></div>
+    <div class="feat"><span>⏱ دقيقة لكل سؤال</span><span>✂️ حذف إجابة</span><span>🔥 على المحك</span><span>🔄 سؤال بديل</span></div>
   </div>
   <div class="pair">
     <div class="namebox"><label for="nm"><span>⚡</span>اسمك (اللاعب الأزرق)</label><input id="nm" maxlength="20" placeholder="أدخل اسمك..." autocomplete="nickname"></div>
@@ -981,11 +981,11 @@ function paint(){if(!room)return;const o=me===1?2:1;const L=grpOf(room.qs)+' · 
 const cur=()=>swapQ[qi]??room.qs[qi];
 function lifeUI(){const m=$('#bMahak');m.disabled=!!card;m.classList.toggle('on',armed);m.innerHTML=armed?'<i>🔥</i>مُفعّلة ×٢':'<i>🔥</i>على المحك';
   $('#lDel').disabled=usedDel;$('#lSwap').disabled=usedSwap}
-const TLIM=[25,18,12];let tmI=null,tmEnd=0;
+const TLIM=[60,60,60];let tmI=null,tmEnd=0;
 function tick(){const lim=TLIM[META[room.qs[0]][1]]*1000,left=Math.max(0,tmEnd-Date.now());$('#tmV').textContent=AD((left/1000).toFixed(1)).replace('.','٫');$('#tmB').style.width=(left/lim*100)+'%';$('#tmr').classList.toggle('low',left<5000);if(!left){clearInterval(tmI);answer(null)}}
 function ask(){if(qi>=N){finish();return}const q=Q[cur()];$('#rev').hidden=true;clearInterval(tmI);tmEnd=Date.now()+TLIM[META[room.qs[0]][1]]*1000;tmI=setInterval(tick,100);
   $('#qn').textContent='السؤال '+AD(qi+1)+' من '+AD(N);$('#qt').innerHTML=(q[4]?`<img class="flagimg" src="flags/${q[4]}.svg" alt="">`:'')+E(q[0]);
-  if(SOLO&&botDone<qi){clearTimeout(botT);const lim=TLIM[META[room.qs[0]][1]]*1000;botT=setTimeout(botAns,lim*(.25+Math.random()*.55))}
+  if(SOLO&&botDone<qi){clearTimeout(botT);const lim=TLIM[META[room.qs[0]][1]]*1000;botT=setTimeout(botAns,Math.min(lim-1000,4000+Math.random()*14000))}
   $('#opts').innerHTML=shuf([1,2,3]).map((k,j)=>`<button class="opt" data-k="${k}"><b>${'أبج'[j]}</b><span>${E(q[k])}</span></button>`).join('');lifeUI();qT=Date.now();tick()}
 $('#bMahak').onclick=()=>{if(card||busy)return;armed=!armed;lifeUI();if(armed)toast('على المحك: صح = +٢ · خطأ = −٢')};
 $('#lDel').onclick=()=>{if(usedDel||busy)return;usedDel=true;const w=[...document.querySelectorAll('#opts .opt:not([data-k="1"]):not(.gone)')];if(w.length)w[Math.random()*w.length|0].classList.add('gone');lifeUI()};
